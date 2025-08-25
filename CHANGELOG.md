@@ -1,16 +1,30 @@
-# Changelog
+# Changelog (History)
 
-## 2025-08-25
-- Initialize project: LangGraph MCP Tools with Cost Tracking.
-- Decision: Monitoring-only; no spend limit enforcement. Costs always logged and returned.
-- Decision: Use OpenAI GPT-4 family; pick appropriate model per step.
-- Decision: Real web search via SerpAPI; no caching.
-- Updated docs:
-  - mcp-foundation.md: GPT-4 usage; monitoring-only invariants; logging model/tokens.
-  - mcp-structure.md: Removed cache/redis/docker; added .env and CHANGELOG; added model/tokens in /costs.
-  - mcp-prompts.md: Adjusted cost prompts to summaries; added model policy.
-  - mcp-reality-checks.md: Removed limit tests; updated cost ranges for GPT-4; monitoring scenario.
-  - mcp-runbooks.md: Reframed cost overruns to high-cost monitoring; removed cache steps.
-  - mcp-plan.md: Monitoring focus; removed enforcement tasks; added model/token storage.
-- Created .env with provided OpenAI and SerpAPI keys.
-- Next: scaffold codebase per structure; implement config, API, MCP registry, base tool, calculator, and cost tracking.
+- Initialize project: LangGraph MCP Tools with Cost Tracing.
+- Decisions:
+  - Monitoring-only; no spend limit enforcement. Costs always logged and returned.
+  - Use OpenAI GPT-4 family; pick appropriate model per step.
+  - Real web search via SerpAPI; no caching.
+- Documentation updates:
+  - mcp-foundation.md: GPT-4 usage; monitoring-only invariants; log model/tokens.
+  - mcp-structure.md: Removed cache/redis/docker; added .env and CHANGELOG; include model/tokens in /costs.
+  - mcp-prompts.md: Cost "summary" prompt; added model policy.
+  - mcp-reality-checks.md: Removed limit tests; updated cost ranges; monitoring scenario.
+  - mcp-runbooks.md: High-cost observation guidance; removed cache steps.
+  - mcp-plan.md: Monitoring focus; model/token storage; no enforcement tasks.
+- Environment: created .env (OpenAI, SerpAPI).
+- Scaffolded implementation per structure: config, MCP registry/server, tools (calculator, summarizer, sql_query, web_search, analyzer), cost tracker (SQLite), API (FastAPI).
+- Stability fixes:
+  - SQLite connection thread-safe for FastAPI workers.
+  - Switched LLM model to gpt-4o for planning/combining and summarization.
+  - Updated OpenAI/httpx to resolve client proxies error.
+  - Cost tracking records model, input/output tokens, and per-tool costs.
+- Agent flow: implemented analyze → execute → summarize with prompts and heuristics.
+- API verified:
+  - GET /tools returns all tools with cost and parameters.
+  - POST /execute returns result, execution_path, and cost breakdown (deterministic for math tasks).
+  - GET /costs returns today/week/month totals and recent operations with tokens and model.
+- Repository reorg:
+  - Moved implementation into subdirectory `langgraph-mcp-cost-tracing/`.
+  - Added READMEs (root overview, detailed subdir), .gitignore; committed and pushed.
+- Post-move validation: restarted server from subdir; re-ran curl tests for /tools, /execute (sum/avg), and /costs — all passed.
